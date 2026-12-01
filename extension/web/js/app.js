@@ -452,7 +452,10 @@ function enlazarCanvas() {
       gesto = { tipo: 'muro', inicio: celda, actual: celda, pid: ev.pointerId };
     } else if (estado.modoPlan === 'propio') {
       // dibujar camino: empezar en la entrada si el camino esta vacio
-      if (!celda) return;
+      if (!celda) {
+        if (estado.caminoPropio.length) { estado.caminoPropio = []; actualizarPanelPlan(); }
+        return;
+      }
       gesto = { tipo: 'camino', pid: ev.pointerId };
       if (!estado.caminoPropio.length) estado.caminoPropio = [estado.editor.entrada.slice()];
       extenderCaminoPropio(celda);
@@ -714,7 +717,21 @@ function iniciarBienvenida() {
   modal.addEventListener('click', e => { if (e.target === modal) cerrar(); });
 }
 
+// ---------- Panel movil (botón flotante) ----------
+function iniciarPanelMovil() {
+  const panel = $('#panel');
+  const btn = $('#panel-toggle');
+  if (!btn || !panel) return;
+  btn.addEventListener('click', () => {
+    const visible = panel.classList.toggle('visible');
+    btn.classList.toggle('abierto', visible);
+    btn.textContent = visible ? '✕ Cerrar' : '⚙ Ajustes';
+    if (!visible) panel.scrollTop = 0;
+  });
+}
+
 // ---------- Arranque ----------
 enlazarControles(); enlazarCanvas();
 iniciarBienvenida();
+iniciarPanelMovil();
 cargar().catch(err => { document.body.innerHTML = '<p style="padding:20px;color:#fff">Error al cargar: ' + err.message + '</p>'; console.error(err); });
